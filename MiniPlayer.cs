@@ -22,6 +22,7 @@ using Windows.Media.Control;
 
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 [assembly: AssemblyTitle("Mini player do Spotify")]
+[assembly: AssemblyVersion("1.0.0.0")]
 
 static class Native
 {

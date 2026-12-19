@@ -6,6 +6,16 @@ Um player pequeno do Spotify dentro da barra de tarefas do Windows 11, com fila 
 
 ![A fila aberta acima do player, com músicas de exemplo](imagens/fila.png)
 
+## Baixar
+
+1. Baixe o `SpotifyMiniPlayer.exe` na [página da última versão](https://github.com/costardiv1/spotify-taskbar-mini-player/releases/latest).
+2. Coloque em uma pasta só dele, porque ele guarda ao lado a última música e as preferências.
+3. Abra o arquivo. O player aparece na barra de tarefas, sem instalação.
+
+O programa não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Para abrir, clique em **Mais informações** e depois em **Executar assim mesmo**. Se preferir, confira o código e [compile você mesmo](#como-compilar).
+
+Para remover, desmarque "Iniciar com o Windows" no menu do botão direito, feche o player e apague a pasta.
+
 ## O que faz
 
 - **Player na barra:** capa, título, artista e botões de anterior, tocar/pausar e próxima. Títulos longos deslizam.
@@ -31,7 +41,7 @@ O projeto usa o compilador C# que já vem no Windows. Só precisa do [SDK do Win
 powershell -ExecutionPolicy Bypass -File .\compilar.ps1
 ```
 
-Isso gera o `SpotifyMiniPlayer.exe`. Coloque em uma pasta só dele, porque ele guarda ao lado a última música e as preferências.
+Isso gera o `SpotifyMiniPlayer.exe`.
 
 ## Esconder um programa do mixer
 
@@ -50,6 +60,7 @@ Se algo falhar, o registro de erros fica em `%TEMP%\SpotifyMiniPlayer.log`.
 
 A small Spotify player that lives in the Windows 11 taskbar, with the playback queue, a per-app volume mixer and Caps Lock notices. The interface is available in 10 languages and follows your Windows language.
 
+- **Download** `SpotifyMiniPlayer.exe` from the [latest release](https://github.com/costardiv1/spotify-taskbar-mini-player/releases/latest), put it in its own folder and open it. It isn't code-signed, so Windows may show a "Windows protected your PC" warning: click **More info**, then **Run anyway**.
 - **Requires** 64-bit Windows 11 and the Spotify desktop app. The queue and the "Up next" card need the **Microsoft Store** version of Spotify.
 - **Build** with `powershell -ExecutionPolicy Bypass -File .\compilar.ps1`. You need the Windows SDK installed.
 - **Settings** are in the player's right-click menu.
