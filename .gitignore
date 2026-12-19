@@ -1,0 +1,7 @@
+*.exe
+*.log
+# Arquivos que o player cria ao lado dele
+ultima-musica.txt
+ultima-capa.img
+preferencias.txt
+ocultos-no-mixer.txt
