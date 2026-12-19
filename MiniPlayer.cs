@@ -25,6 +25,19 @@ using Windows.Media.Control;
 
 static class Native
 {
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
+    [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+
+    static readonly int OwnPid = Process.GetCurrentProcess().Id;
+    public static bool IsOurs(IntPtr h)
+    {
+        int pid;
+        GetWindowThreadProcessId(h, out pid);
+        return pid == OwnPid;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
 
@@ -261,6 +274,7 @@ class Player : Application
         menu.Items.Add(LanguageMenu());
         menu.Items.Add(new Separator());
         menu.Items.Add(quit);
+        ClickAway.Watch(menu);
         return menu;
     }
 
@@ -454,7 +468,12 @@ class Player : Application
         {
             var p = new Native.POINT { X = probeX, Y = (r.Top + r.Bottom) / 2 };
             IntPtr at = Native.WindowFromPoint(p);
-            hidden = at != IntPtr.Zero && Native.GetAncestor(at, 2) != taskbar;
+            IntPtr top = at == IntPtr.Zero ? IntPtr.Zero : Native.GetAncestor(at, 2);
+            Native.RECT over, bar;
+            // Só conta o que cobre a barra inteira: menus e dicas que passam por cima dela não escondem o player.
+            hidden = top != IntPtr.Zero && top != taskbar && !Native.IsOurs(top)
+                && Native.GetWindowRect(top, out over) && Native.GetWindowRect(taskbar, out bar)
+                && over.Left <= bar.Left && over.Right >= bar.Right && over.Top <= bar.Top && over.Bottom >= bar.Bottom;
         }
         covered = hidden;
         sound.SetShown(soundFound && !covered && !off.Contains(PrefMixer));

@@ -152,6 +152,39 @@ static class Theme
     }
 }
 
+// Nossas janelas não ficam ativas, então o Windows não avisa o menu quando o clique é em outro programa.
+static class ClickAway
+{
+    static readonly int[] Buttons = { 1, 2, 4 }; // esquerdo, direito e do meio
+
+    public static void Watch(ContextMenu menu)
+    {
+        IntPtr front = IntPtr.Zero;
+        var timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(30) };
+        menu.Opened += (s, e) =>
+        {
+            front = Native.GetForegroundWindow();
+            Pressed(0x1B);
+            foreach (int b in Buttons) Pressed(b); // descarta o clique que abriu o menu
+            timer.Start();
+        };
+        menu.Closed += (s, e) => timer.Stop();
+        timer.Tick += (s, e) =>
+        {
+            bool click = false;
+            foreach (int b in Buttons) click |= Pressed(b);
+            Native.POINT p;
+            bool outside = click && Native.GetCursorPos(out p) && !Native.IsOurs(Native.WindowFromPoint(p));
+            IntPtr now = Native.GetForegroundWindow();
+            bool switched = now != front && now != IntPtr.Zero && !Native.IsOurs(now); // Alt+Tab, tecla Windows
+            if (outside || switched || Pressed(0x1B)) menu.IsOpen = false;
+        };
+    }
+
+    // Apertada agora ou desde a última consulta.
+    static bool Pressed(int key) { return Native.GetAsyncKeyState(key) != 0; }
+}
+
 // Janela em forma de cartão, com sombra. A margem existe para a sombra não ser cortada.
 class CardWindow : Window
 {
@@ -682,6 +715,7 @@ class SoundButton : Window
         Add(menu, "Mixer do Windows", () => Player.Open("ms-settings:apps-volume"));
         Add(menu, "Configurações de som", () => Player.Open("ms-settings:sound"));
         menu.Opened += (s, e) => Theme.Load();
+        ClickAway.Watch(menu);
         ContextMenu = menu;
     }
 
